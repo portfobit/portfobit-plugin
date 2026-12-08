@@ -12,7 +12,7 @@ Install the Portfobit plugin from https://github.com/portfobit/portfobit-plugin 
 
 Or install from GitHub: open **Customize** in the Cursor sidebar, choose **From GitHub Repository**, enter `https://github.com/portfobit/portfobit-plugin`, then install Portfobit.
 
-The plugin adds five skills and one Portfobit HTTP MCP connection.
+The plugin adds six skills and one Portfobit HTTP MCP connection.
 
 ## Sign in
 

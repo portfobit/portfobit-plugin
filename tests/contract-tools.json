@@ -1,5 +1,5 @@
 {
-  "source": "Portfobit MCP endpoint-to-tool manifest",
+  "source": "Portfobit MCP tool catalog: endpoint-to-tool manifest plus MCP-only ccxt_ tools",
   "tools": [
     "get_current_user_context",
     "list_service_egress_ips",
@@ -7,8 +7,8 @@
     "list_markets",
     "get_market_quote",
     "list_market_candles",
-    "get_market_funding_rate",
-    "list_market_funding_rate_history",
+    "ccxt_fetch_funding_rate",
+    "ccxt_fetch_funding_rate_history",
     "list_accounts",
     "create_account_connection",
     "get_account",
@@ -45,6 +45,21 @@
     "list_portfolio_balances",
     "list_portfolio_positions",
     "list_portfolio_valuation_history",
-    "submit_support_problem"
+    "submit_support_problem",
+    "ccxt_fetch_order_book",
+    "ccxt_fetch_my_trades",
+    "ccxt_fetch_closed_orders",
+    "ccxt_fetch_canceled_orders",
+    "ccxt_fetch_ledger",
+    "ccxt_fetch_funding_history",
+    "ccxt_fetch_deposits",
+    "ccxt_fetch_withdrawals",
+    "ccxt_fetch_transfers",
+    "ccxt_fetch_positions_history",
+    "ccxt_fetch_my_liquidations",
+    "ccxt_fetch_balance",
+    "ccxt_fetch_positions",
+    "ccxt_list_methods",
+    "ccxt_call"
   ]
 }

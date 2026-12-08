@@ -11,6 +11,8 @@ Resolve the account, relevant `activity_type`, symbol if applicable, and UTC `[f
 
 An empty local result means no matching stored fact was returned. `meta.activity_history_collection` describes the recent seven-day collection baseline, not exact interval coverage or root cause. Missing data may follow a Plus subscription lapse, a newly connected account, exchange capability or retention limits, missing symbol candidates, unusable credentials, rate limiting, pagination, or a worker failure. The interface does not expose full coverage or worker cursors. Say which evidence exists and which cause remains a possibility. A returned `status=complete` or `incomplete` does not prove an older requested range is complete.
 
+The four list tools read Portfobit's database. When the user wants the exchange's own records now, use `cex-live-data`. A direct exchange read does not prove that stored history is complete, and repeated direct reads do not replace a bounded import for a long range.
+
 On Free or after Plus trial/reward expiry, the four activity types cannot be read or imported and automatic collection stops; stored facts are retained. Active Plus, including active trial, enables eligible account collection. The current defaults are account discovery every 12 hours, each of the four activity types triggered every 12 hours, and at most a rolling seven-day automatic lookback. First discovery can trigger collection. Those are configurable scheduling defaults, not delivery or completeness guarantees. Restoring Plus resumes eligibility at the next discovery; it does not promise a full historical backfill. Pro is not currently purchasable.
 
 ## Explicit, bounded import

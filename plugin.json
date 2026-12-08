@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "portfobit",
-  "version": "0.1.0",
-  "description": "Explore crypto portfolios, current risk, open orders, CEX activity, daily NAV, exchange quotes and candles; guide explicit protected CEX actions and support reports through Portfobit MCP.",
+  "version": "0.1.1",
+  "description": "Explore crypto portfolios, current risk, open orders, CEX activity, live exchange reads, daily NAV, exchange quotes and candles; guide explicit protected CEX actions and support reports through Portfobit MCP.",
   "author": {
     "name": "Portfobit",
     "url": "https://portfobit.com"

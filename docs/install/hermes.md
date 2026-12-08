@@ -18,7 +18,7 @@ hermes plugins list
 hermes plugins enable portfobit
 ```
 
-Start the next session so its five shared skills and one remote MCP connection load. Use Hermes' MCP connection controls to complete browser OAuth.
+Start the next session so its six shared skills and one remote MCP connection load. Use Hermes' MCP connection controls to complete browser OAuth.
 
 If you already configured Portfobit manually, keep a single connection to avoid duplicate tools.
 

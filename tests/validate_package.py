@@ -13,8 +13,11 @@ SKILLS = {
     "account-diagnostics",
     "protected-cex-actions",
     "support-issue-reporting",
+    "cex-live-data",
 }
 MCP_URL = "https://mcp.portfobit.com/v1/mcp"
+# Public error codes that share a tool-name prefix.
+ERROR_CODES = {"ccxt_method_unsupported"}
 
 
 def load(name: str) -> dict:
@@ -60,7 +63,7 @@ def main() -> None:
     skill_dirs = {path.name for path in (ROOT / "skills").iterdir() if path.is_dir()}
     check(skill_dirs == SKILLS, f"unexpected skill set: {skill_dirs ^ SKILLS}")
     tool_names = set(contract["tools"])
-    check(len(tool_names) == len(contract["tools"]) == 45, "contract snapshot needs 45 unique tools")
+    check(len(tool_names) == len(contract["tools"]) == 60, "contract snapshot needs 60 unique tools")
     check(len(routing_cases) >= 10 and len({case["id"] for case in routing_cases}) == len(routing_cases), "routing cases need unique IDs")
     check(all(case["expected_skill"] in SKILLS | {None} for case in routing_cases), "routing case references unknown skill")
     for directory in sorted(SKILLS):
@@ -70,7 +73,7 @@ def main() -> None:
         check(match is not None and match.group(1) == directory, f"skill frontmatter: {directory}")
         check(len(match.group(2)) >= 40, f"skill description too short: {directory}")
         referenced = set(re.findall(r"`([a-z]+(?:_[a-z]+)+)`", text))
-        unknown = {name for name in referenced if name.startswith(("get_", "list_", "start_", "place_", "cancel_", "amend_", "submit_")) and name not in tool_names}
+        unknown = {name for name in referenced if name.startswith(("get_", "list_", "start_", "place_", "cancel_", "amend_", "submit_", "ccxt_")) and name not in tool_names | ERROR_CODES}
         check(not unknown, f"unknown MCP tools in {directory}: {sorted(unknown)}")
 
     package_files = [p for p in ROOT.rglob("*") if p.is_file() and p != Path(__file__) and ".git" not in p.parts and p.suffix in {".md", ".json", ".py"}]

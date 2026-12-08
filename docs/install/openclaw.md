@@ -8,7 +8,7 @@ Paste this into OpenClaw:
 Install the Portfobit plugin in OpenClaw from https://github.com/portfobit/portfobit-plugin, following https://docs.portfobit.com/guides/mcp/openclaw. Use its compatible skills and Remote MCP connection, guide me through browser authorization and permissions, then verify the connection with a read-only account query. Preserve existing MCP settings and never request credentials in chat. Then help me connect my first exchange account using https://docs.portfobit.com/guides/connect-your-first-account.
 ```
 
-Use an OpenClaw release with compatible plugin-bundle and HTTP MCP support. Install this repository through its compatible bundle installer. Inspect the detected format and confirm the five shared Skills and one remote MCP server are enabled; not every native OpenClaw plugin feature maps from a bundle. This repository retains its Agent Plugins, Cursor and Claude metadata.
+Use an OpenClaw release with compatible plugin-bundle and HTTP MCP support. Install this repository through its compatible bundle installer. Inspect the detected format and confirm the six shared Skills and one remote MCP server are enabled; not every native OpenClaw plugin feature maps from a bundle. This repository retains its Agent Plugins, Cursor and Claude metadata.
 
 If a same-name MCP server was already configured manually, inspect the conflict before removing or replacing it.
 

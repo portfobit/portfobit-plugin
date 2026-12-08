@@ -9,7 +9,7 @@
       "name": "portfobit",
       "source": "./",
       "description": "Crypto portfolio and CEX workflows through Portfobit MCP.",
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ]
 }

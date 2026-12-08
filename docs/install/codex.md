@@ -10,7 +10,7 @@ Paste this into ChatGPT Desktop, in Chat or Codex mode, or into Codex CLI:
 Install the Portfobit plugin from https://github.com/portfobit/portfobit-plugin using the Codex plugin marketplace, then guide me through Portfobit browser OAuth. Then help me connect my first exchange account using https://docs.portfobit.com/guides/connect-your-first-account.
 ```
 
-The expected plugin identity is `portfobit@portfobit`, with five skills and one Portfobit Streamable HTTP MCP connection.
+The expected plugin identity is `portfobit@portfobit`, with six skills and one Portfobit Streamable HTTP MCP connection.
 
 ## Sign in
 

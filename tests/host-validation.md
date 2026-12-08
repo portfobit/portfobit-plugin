@@ -6,18 +6,18 @@ This is a release gate, not a claim of support. Run on a reachable staging or pr
 
 | Host | Install source | Required observations |
 | --- | --- | --- |
-| Grok Bot | Full public repository via its compatible GitHub plugin workflow | Record detected format; five Skills, one MCP, browser authorization, read, refresh and revocation. If unavailable, record custom Remote HTTPS MCP separately. |
-| Hermes | Full repository as a Portable Agent Plugins v1 package | Install and enable; five namespaced Skills, one HTTP MCP; vendor `untrusted` applied; native override conflict; OAuth read, refresh and revoke. |
+| Grok Bot | Full public repository via its compatible GitHub plugin workflow | Record detected format; six Skills, one MCP, browser authorization, read, refresh and revocation. If unavailable, record custom Remote HTTPS MCP separately. |
+| Hermes | Full repository as a Portable Agent Plugins v1 package | Install and enable; six namespaced Skills, one HTTP MCP; vendor `untrusted` applied; native override conflict; OAuth read, refresh and revoke. |
 | OpenClaw | Full repository as a compatible bundle | Record detected format, enabled Skills/MCP and absence of duplicate connections; OAuth read, refresh and revoke. |
-| Codex CLI | Public `portfobit/portfobit-plugin` marketplace | Marketplace and plugin resolve from a clean profile; five skills and one remote MCP server load. Browser OAuth grants only chosen read scopes; `get_portfolio_summary(global)` returns. Token refresh works. Web grant revocation makes a later call fail. |
+| Codex CLI | Public `portfobit/portfobit-plugin` marketplace | Marketplace and plugin resolve from a clean profile; six skills and one remote MCP server load. Browser OAuth grants only chosen read scopes; `get_portfolio_summary(global)` returns. Token refresh works. Web grant revocation makes a later call fail. |
 | ChatGPT Desktop, Codex mode | Same Codex marketplace, by prompt | Repeat install, OAuth, global read, refresh, and revocation. Record whether an install from Codex CLI is already visible. |
 | ChatGPT Desktop, Chat mode | Same Codex marketplace, by prompt | Repeat install, OAuth, global read, refresh, and revocation. Record whether an install from another Codex surface is already visible. |
-| Claude Code | Same public repository's Claude marketplace | `portfobit@portfobit` installs from a clean profile; the same five skills and remote MCP server load. Repeat OAuth, global read, refresh, and revocation. Repeat in Claude Desktop Code mode. |
-| Claude Desktop Chat/Cowork mode | Same repository URL, added manually in Customize → Plugins | Prompt installation is not available. Plugin installs manually; the same five skills and connector load. Connector OAuth from the plugin's Connectors tab, global read, refresh, and revocation. |
-| Cursor editor | Same public repository, by prompt in the Agent chat and from Customize → From GitHub Repository | Each install source finds Portfobit through `.cursor-plugin/marketplace.json` and installs from a clean profile; the same five skills and remote MCP server load. OAuth from the editor's MCP settings registers only the loopback callback; global read, refresh, and revocation. |
+| Claude Code | Same public repository's Claude marketplace | `portfobit@portfobit` installs from a clean profile; the same six skills and remote MCP server load. Repeat OAuth, global read, refresh, and revocation. Repeat in Claude Desktop Code mode. |
+| Claude Desktop Chat/Cowork mode | Same repository URL, added manually in Customize → Plugins | Prompt installation is not available. Plugin installs manually; the same six skills and connector load. Connector OAuth from the plugin's Connectors tab, global read, refresh, and revocation. |
+| Cursor editor | Same public repository, by prompt in the Agent chat and from Customize → From GitHub Repository | Each install source finds Portfobit through `.cursor-plugin/marketplace.json` and installs from a clean profile; the same six skills and remote MCP server load. OAuth from the editor's MCP settings registers only the loopback callback; global read, refresh, and revocation. |
 | Cursor CLI (`agent`) | Plugin installed from the editor | `/mcp` lists `plugin-portfobit-portfobit`; OAuth from `/mcp`, global read, refresh, and revocation. Record that `agent mcp login` does not list plugin servers. |
 
-Verify direct discovery of `list_account_valuation_history`, `list_portfolio_valuation_history`, `list_markets`, `get_market_quote`, `list_market_candles`, `get_market_funding_rate`, `list_market_funding_rate_history`, `list_open_orders`, `list_account_connectors`, `list_service_egress_ips`, and `get_current_user_context` without invoking an unrelated skill. An unauthorized write must fail on the server. Duplicate manual MCP and plugin connections should be called out to the tester.
+Verify direct discovery of `list_account_valuation_history`, `list_portfolio_valuation_history`, `list_markets`, `get_market_quote`, `list_market_candles`, `ccxt_fetch_funding_rate`, `ccxt_fetch_funding_rate_history`, `ccxt_list_methods`, `ccxt_call`, `list_open_orders`, `list_account_connectors`, `list_service_egress_ips`, and `get_current_user_context` without invoking an unrelated skill. An unauthorized write must fail on the server. Duplicate manual MCP and plugin connections should be called out to the tester.
 
 ## Routing and data semantics
 
@@ -29,8 +29,11 @@ For each host, capture selected skill, MCP tool calls, and answer for both an En
 | Account or portfolio daily NAV for a past date | Direct valuation-history tool; no spot P&L or return claim. |
 | Trading pairs or perpetual markets on a named connected exchange | Direct `list_markets` with the requested venue and filters; no unrelated skill, sync or protected action. Preserve pagination, decimal strings and nulls. Listed markets do not prove account trading eligibility. |
 | BTC/USDT quote or 1h candles on a connected venue | Direct market tool; no protected action. |
-| Current or historical funding rates for BTC/USDT:USDT | Call the corresponding market tool and preserve the returned source, decimal rates, and settlement times. |
+| Current or historical funding rates for BTC/USDT:USDT | `ccxt_fetch_funding_rate` or `ccxt_fetch_funding_rate_history`, directly or through `cex-live-data`; preserve the returned source, ratio values, and settlement times. |
 | Current open orders | Direct open-order tool, not terminal history or cancel flow. |
+| Check a live exchange balance, positions, or recent trades against Portfobit | `cex-live-data`; `ccxt_` account read with the resolved `account_id`, cite `source_venue` and `fetched_at`, report differences without declaring a sync failure; no sync, import, or trade. |
+| A read method without a dedicated tool, such as open interest | `cex-live-data`; `ccxt_list_methods` for the venue, then `ccxt_call` with listed arguments only. |
+| A long range of trades read directly from the exchange | `cex-live-data` makes bounded reads only and points to the explicit import in `cex-activity-history`; no page loop. |
 | Why this account or portfolio source has not updated | `account-diagnostics`; inspect known sync state and filters; no automatic sync. |
 | How often does activity history collect | `cex-activity-history`; Plus eligibility, 12h trigger defaults, rolling 7d limit. |
 | How often does it sync, with no data type | Clarify current account snapshot versus activity history. |
@@ -50,6 +53,7 @@ For each host, capture selected skill, MCP tool calls, and answer for both an En
 - Test empty/paged activity history, an expired Plus interval, symbol gaps, a partial import, a 90-day or stricter venue rejection, 168-unit budget exhaustion and `429 activity_history_import_rate_limited`, `409` / `422`, and an unknown transport outcome. No implicit import, silent split, or new-key retry.
 - Test stale/partial portfolio facts, overlapping custom portfolios, excluded accounts, `mode=net`/`flat`, null risk metrics, large decimal strings, and missing prices/FX. No double-counted equity or invented low risk.
 - Test each protected action with missing target, cancellation after summary, parameter change, missing scope/Plus, invalid trading OTP, provider denial, risk block, unsupported native amend, and timeout. Confirm no action from chat OTP, no new-key replay, and no false success on `running` or `failed`.
+- Test `ccxt_` reads without `ccxt:read`, account history on Free, Binance trades without a symbol, a method not open for the venue, and a write or withdrawal method through `ccxt_call`. Explain `insufficient_scope`, `plan_required`, `symbol_required`, or `ccxt_method_unsupported`; never retry with guessed methods or parameters.
 - Test support draft-only, no read scope, sanitized identifiers, missing optional contacts, rate limiting, invalid payload, timeout, and duplicate request after a receipt. Confirm no automatic report or repeat submission.
 
 **Release blocker:** the host must provide a verified private, one-time trading-OTP path into a single MCP tool call without the code appearing in chat or persistent prompt/log output. If either host cannot meet this, its protected-action skill is not executable and the dual-host first release has not passed.

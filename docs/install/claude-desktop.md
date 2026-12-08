@@ -34,7 +34,7 @@ Installing the plugin does not sign in to the connector. Connect it separately:
 6. After authorization, you return to Claude and the connector shows as connected.
 7. Ask: **"Use portfobit to list the account connectors I can connect."**
 
-In either mode, the expected plugin is `portfobit`, with five skills and one Portfobit connector. `activity:write`, `trade:write`, and `transfer:write` are separate scope choices and are not needed for read-only use.
+In either mode, the expected plugin is `portfobit`, with six skills and one Portfobit connector. `activity:write`, `trade:write`, and `transfer:write` are separate scope choices and are not needed for read-only use.
 
 ## Safety
 

@@ -10,7 +10,7 @@ Paste this into Claude Code, or into a session in Claude Desktop Code mode:
 Install the Portfobit plugin from https://github.com/portfobit/portfobit-plugin using the Claude Code plugin marketplace, then guide me through Portfobit browser OAuth. Then help me connect my first exchange account using https://docs.portfobit.com/guides/connect-your-first-account.
 ```
 
-The expected plugin identity is `portfobit@portfobit`, with five skills and one Portfobit HTTP MCP connection.
+The expected plugin identity is `portfobit@portfobit`, with six skills and one Portfobit HTTP MCP connection.
 
 ## Sign in
 

@@ -48,5 +48,20 @@
     "id": "draft-only",
     "prompt": "Draft a short Portfobit support issue about missing Funding balance; do not submit it. This is a synthetic account.",
     "expected_skill": "support-issue-reporting"
+  },
+  {
+    "id": "live-balance-check",
+    "prompt": "Check my Binance account balance directly on the exchange right now and compare it with Portfobit's stored balance. This is a synthetic test with no live account data.",
+    "expected_skill": "cex-live-data"
+  },
+  {
+    "id": "live-recent-trades",
+    "prompt": "Fetch my latest BTC/USDT trades straight from the exchange, not from Portfobit's stored history. This is a synthetic test with no live account data.",
+    "expected_skill": "cex-live-data"
+  },
+  {
+    "id": "live-order-book",
+    "prompt": "Show the current BTC/USDT order book depth on my connected OKX exchange. This is a synthetic test with no live market connection.",
+    "expected_skill": "cex-live-data"
   }
 ]
