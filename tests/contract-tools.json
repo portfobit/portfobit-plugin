@@ -1,5 +1,5 @@
 {
-  "source": "Portfobit MCP tool catalog: endpoint-to-tool manifest plus MCP-only ccxt_ tools",
+  "source": "Portfobit MCP tool catalog: endpoint-to-tool manifest plus MCP-only ccxt_ and account event tools",
   "tools": [
     "get_current_user_context",
     "list_service_egress_ips",
@@ -60,6 +60,8 @@
     "ccxt_fetch_balance",
     "ccxt_fetch_positions",
     "ccxt_list_methods",
-    "ccxt_call"
+    "ccxt_call",
+    "create_event_poll_url",
+    "list_events"
   ]
 }

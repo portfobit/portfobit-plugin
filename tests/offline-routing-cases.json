@@ -63,5 +63,25 @@
     "id": "live-order-book",
     "prompt": "Show the current BTC/USDT order book depth on my connected OKX exchange. This is a synthetic test with no live market connection.",
     "expected_skill": "cex-live-data"
+  },
+  {
+    "id": "events-notify-fills",
+    "prompt": "Notify me whenever one of my connected exchange accounts gets a fill, an ADL, or a liquidation. This is a synthetic test with no live account data.",
+    "expected_skill": "events"
+  },
+  {
+    "id": "events-watch-liquidation",
+    "prompt": "Keep watching my Bybit futures account and alert me if a position is liquidated. This is a synthetic test with no live account data.",
+    "expected_skill": "events"
+  },
+  {
+    "id": "events-renew-poll-url",
+    "prompt": "My Portfobit event poll URL now returns 410 poll_url_expired. Renew it without losing unread events. This is a synthetic test with no live account data.",
+    "expected_skill": "events"
+  },
+  {
+    "id": "live-past-liquidations",
+    "prompt": "Was any of my Bybit positions liquidated in the last few days? Check the exchange directly. This is a synthetic test with no live account data.",
+    "expected_skill": "cex-live-data"
   }
 ]

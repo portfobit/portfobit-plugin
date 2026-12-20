@@ -1,6 +1,6 @@
 # Portfobit Plugin
 
-Connect Grok Bot, Hermes, OpenClaw, ChatGPT/Codex, Claude, or Cursor to Portfobit with one plugin and six shared skills. Muse connects through a Remote MCP Custom Connector using the prompt below. Portfobit remains the source for account data, portfolio values, risk results, permissions, and protected actions.
+Connect Grok Bot, Hermes, OpenClaw, ChatGPT/Codex, Claude, or Cursor to Portfobit with one plugin and seven shared skills. Muse connects through a Remote MCP Custom Connector using the prompt below. Portfobit remains the source for account data, portfolio values, risk results, permissions, and protected actions.
 
 ## Install
 
@@ -65,20 +65,23 @@ The current server contract includes current account and portfolio balances, pos
 
 The `ccxt_` tools read a connected exchange directly and return CCXT unified structures. `ccxt_fetch_funding_rate`, `ccxt_fetch_funding_rate_history`, and `ccxt_fetch_order_book` need `marketdata:read`, with optional venue selection; perpetual funding rates are available only through these tools. Account reads such as `ccxt_fetch_balance`, `ccxt_fetch_positions`, `ccxt_fetch_my_trades`, `ccxt_fetch_ledger`, `ccxt_fetch_deposits`, and `ccxt_fetch_withdrawals` take an `account_id` and need `ccxt:read`; history reads also need an active Plus or Pro plan. `ccxt_list_methods` lists the read-only methods open on an exchange, and `ccxt_call` runs one of them by name. Each call makes one exchange request without automatic pagination; lists default to 50 records (maximum 100). Numbers are JSON numbers and exchange raw `info` is omitted. Writes, withdrawals, and raw exchange requests are never available. The stored-history tools (`list_trades`, `list_ledger_entries`, and others) read Portfobit's database instead.
 
+`create_event_poll_url` and `list_events` deliver account events and need `event:read` and an active Plus or higher plan. Portfobit's server watches eligible connected exchange accounts and records trades, ADL, and liquidations by default, order and position changes on request, and exchange connection status. `create_event_poll_url` issues a signal URL that a host scheduled task polls about every 60 seconds; it only reports whether something is new (`has_new`). The agent then reads events from a saved cursor with `list_events`. Events are kept for 7 days. Some exchanges do not provide ADL or liquidation data; those types are listed in `unsupported_event_types`. The poll URL is a bearer credential that belongs only in the host's scheduled task.
+
 Users can also query available connectors (`list_account_connectors`), service egress IPs (`list_service_egress_ips`), and the current plan and granted scopes (`get_current_user_context`). The MCP catalog includes explicitly requested account connection, tag, and sync tools, plus portfolio create/update/bind tools; this package does not provide guided skills for those writes. Account deletion is handled in the Web app. The plugin cannot withdraw assets, transfer to an external address, move funds across exchanges, or use P2P.
 
-The six skills add task guidance, not another data source or permission layer:
+The seven skills add task guidance, not another data source or permission layer:
 
 | Skill | Guided task |
 | --- | --- |
 | `portfolio-overview` | Current portfolio/account assets, source freshness, and server risk. |
 | `cex-activity-history` | Stored CEX activity and gap explanation; a bounded import only on explicit request. |
 | `cex-live-data` | Direct, bounded reads of a connected exchange through the `ccxt_` tools, including checks against stored data. |
+| `events` | Ongoing alerts for account trades, ADL, liquidations, and connection status: host polling setup, renewal, cursor handling, and recovery. |
 | `account-diagnostics` | Account connection, permissions, current snapshot sync, and missing portfolio source diagnosis. |
 | `protected-cex-actions` | Guidance for five protected CEX actions, including exact parameters, explicit confirmation, and trading-OTP requirements. |
 | `support-issue-reporting` | A concise, sanitized issue; submit only when explicitly requested. |
 
-Interactive MCP access uses browser OAuth. Grant only the scopes needed for the task; `ccxt:read` is selected by default and can be cleared, while `activity:write`, `trade:write`, and `transfer:write` are separate choices and are not presumed. An existing authorization without `ccxt:read` keeps working for other tools; authorize again only if you want the `ccxt_` account reads. A skill cannot bypass server-side authorization or plan limits. No token, API key, exchange credential or trading OTP belongs in this package. Keep OAuth tokens and trading OTPs out of chat. For account creation, explain the [MCP and website credential-entry choices](https://docs.portfobit.com/guides/connect-your-first-account) before collecting exchange keys; website entry provides stronger isolation from the model and host.
+Interactive MCP access uses browser OAuth. Grant only the scopes needed for the task; `ccxt:read` is selected by default and can be cleared, while `activity:write`, `trade:write`, and `transfer:write` are separate choices and are not presumed. An existing authorization without `ccxt:read` keeps working for other tools; authorize again only if you want the `ccxt_` account reads. A skill cannot bypass server-side authorization or plan limits. No token, API key, exchange credential or trading OTP belongs in this package. Keep OAuth tokens, event poll URLs, and trading OTPs out of chat. For account creation, explain the [MCP and website credential-entry choices](https://docs.portfobit.com/guides/connect-your-first-account) before collecting exchange keys; website entry provides stronger isolation from the model and host.
 
 ## Package layout
 
