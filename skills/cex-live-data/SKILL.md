@@ -16,7 +16,7 @@ The `ccxt_` tools ask the connected exchange at call time and return CCXT unifie
 
 - Market tools take a unified `symbol` and an optional `venue`; a supplied venue is a strict constraint. Account tools take an `account_id` and never a venue; resolve it with `list_accounts` / `get_account` and clarify ambiguous names first.
 - Prefer a dedicated tool: `ccxt_fetch_balance`, `ccxt_fetch_positions`, `ccxt_fetch_my_trades`, `ccxt_fetch_closed_orders`, `ccxt_fetch_canceled_orders`, `ccxt_fetch_ledger`, `ccxt_fetch_funding_history`, `ccxt_fetch_deposits`, `ccxt_fetch_withdrawals`, `ccxt_fetch_transfers`, `ccxt_fetch_positions_history`, `ccxt_fetch_my_liquidations`, `ccxt_fetch_order_book`, `ccxt_fetch_funding_rate`, or `ccxt_fetch_funding_rate_history`.
-- For any other method, call `ccxt_list_methods` with the venue first. Use only a listed method, with its `input_schema`, scope, plan requirement, and notes, then run it through `ccxt_call`. Never guess method names or `params` fields. A raw CCXT ticker is `ccxt_call` with `fetch_ticker`.
+- For any other method, call `ccxt_list_methods` with the venue first. Use only a listed method, with its `input_schema` and notes, then run it through `ccxt_call`. Never guess method names or `params` fields. A raw CCXT ticker is `ccxt_call` with `fetch_ticker`.
 - Exchanges differ. Binance trade history needs one exact symbol such as `BTC/USDT`; Binance closed and canceled orders are CCXT-emulated. Read a method's notes before concluding that a venue has no records.
 
 ## Keep reads bounded
@@ -34,7 +34,7 @@ The `ccxt_` tools ask the connected exchange at call time and return CCXT unifie
 
 ## Access and errors
 
-- Market tools need `marketdata:read`. Account tools need `ccxt:read`; history reads also need an active Plus or Pro plan. On `insufficient_scope`, tell the user to authorize again with `ccxt:read` selected; never expand a grant automatically. Explain `plan_required` and `resource_plan_limited` as plan limits.
+- Every `ccxt_` tool, including `ccxt_list_methods` and `ccxt_call`, needs `ccxt:read` and an active Plus or Pro plan. On `insufficient_scope`, tell the user to authorize again with `ccxt:read` selected; never expand a grant automatically. Explain `plan_required` as a Plus or Pro requirement and `resource_plan_limited` as a plan limit on that account. On Free, offer stored snapshots, `get_market_quote`, or `list_market_candles` where they answer the question; there is no Free source for order books or funding rates.
 - `provider_permission_denied`, `account_not_active`, or `credential_initialization_pending` concern the account or exchange key; hand off to `account-diagnostics` if the user wants it investigated. `ccxt_method_unsupported` means that method is not open for that venue. Correct `invalid_tool_input` against the tool schema rather than guessing.
 
 ## Boundaries
