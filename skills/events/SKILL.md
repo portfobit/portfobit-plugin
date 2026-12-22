@@ -1,6 +1,6 @@
 ---
 name: events
-description: Set up and run ongoing Portfobit account event alerts with create_event_poll_url and list_events - a host scheduled task polls a signal URL about every 60 seconds and wakes the agent to read new trades, ADL, liquidations, order or position changes, and exchange connection status. Use when the user asks to be notified or alerted about future fills, ADL, liquidations, or other account changes, or when a poll URL or saved cursor needs renewal or recovery. Plus or higher plan only. Do not use for one-time history, current-state, or live exchange reads.
+description: Set up and run ongoing Portfobit account event alerts with create_event_poll_url and list_events - chosen to fit the host's scheduler, preferably a scheduled script that checks a signal URL and wakes the agent only when there are new trades, ADL, liquidations, order or position changes, or exchange connection status updates. Use when the user asks to be notified or alerted about future fills, ADL, liquidations, or other account changes, or when a poll URL or saved cursor needs renewal or recovery. Plus or higher plan only. Do not use for one-time history, current-state, or live exchange reads.
 ---
 
 # Account event alerts
@@ -10,27 +10,57 @@ Portfobit's server watches the user's eligible connected exchange accounts and r
 ## Requirements
 
 - `create_event_poll_url` and `list_events` need `event:read` and an active Plus or higher plan, checked on every call. On `plan_required`, tell the user that receiving account events needs a Plus or higher plan, and do not retry. `details.current_plan` and `reason=plus_expired` may explain why. On `insufficient_scope`, tell the user to authorize again with `event:read` selected; never expand a grant automatically.
-- The host needs a scheduled task that can run an HTTP GET about every 60 seconds and wake the agent, plus durable storage for one cursor (memory, a file, or a key-value store). If it has neither, explain that continuous alerts need them and do not claim that alerts are active.
+- The host needs some way to run scheduled work (see Choose how to poll) and durable storage for one cursor (memory, a file, or a key-value store). Without scheduled work, explain that alerts cannot be automatic and do not claim that alerts are active.
 - Event collection is per user: every eligible account and one shared set of event types. Each authorization keeps its own read position for the signal, so the user's other agents do not clear this agent's alerts.
+
+## Choose how to poll
+
+Hosts call scheduled features different names: hooks, cron jobs, monitors, scheduled tasks, automations, or webhooks. The name does not matter. What matters is whether the host can **check for new events without starting the model**, and how often.
+
+Answer these from the host's own documentation, settings, or tools; if you cannot tell, ask the user rather than guessing:
+
+1. Can the host's own scheduler run a shell script? A cron job added inside a temporary sandbox or cloud computer can stop after a restart.
+2. Can that script decide whether the agent runs: the host starts a turn only when the script prints output, exits with a given code, or returns a value, or the script can run a command that starts a turn?
+3. What is the shortest interval the scheduler allows?
+4. Does every scheduled run start the agent and use the model?
+5. Are Portfobit tools native MCP tools here, or reached through a command-line MCP client? Use the same route in scheduled runs.
+
+A webhook trigger alone does not help: Portfobit does not push events. It helps only if another always-on service already checks the poll URL and calls it.
+
+Always prefer a check that does not use the model. Fall back to a scheduled turn, which uses the model on every run, only when the host cannot check without it. Use the first approach that fits:
+
+| Host | Approach | Interval |
+| --- | --- | --- |
+| Can run a scheduled script that decides whether the agent runs (yes to 1 and 2) | **Script first**: run the poll script below; the model is used only when there is news. | `poll.recommended_interval_seconds` (300) by default, never less than 60 seconds; use 60 only if the user asks for faster alerts. If the host's shortest interval is longer, use that. |
+| Can only start agent turns on a schedule (yes to 4) | **Scheduled turn**: skip the poll script and follow Scheduled turns below. | Every run uses the model. Tell the user, and agree on an interval; 15 to 60 minutes is a reasonable range. |
+| Can do neither | **On request**: no automatic alerts. Tell the user, create the URL with `expires_in_hours` 168, and read events with `list_events` when they ask, renewing the URL then once `renew_after` has passed. Events are collected only while the URL is active, so tell the user nothing is collected if they do not ask for about a week. | None |
+
+Whichever approach you use, events are collected only while the user holds an active poll URL, so create and renew one even if nothing polls it. If runs are far apart or a separate renewal task is not possible, create the URL with `expires_in_hours` 168 and renew during a regular run once `renew_after` has passed.
 
 ## Set up once
 
 1. Choose event types only if the user asks for a change. Optional types are `account.trade`, `account.adl`, and `account.liquidation` (the defaults), plus `account.order` and `account.position`. `stream.status` and `events.dropped` are always included. `event_types` replaces the user's setting for all of their agents; omit it to keep the current setting.
-2. Call `create_event_poll_url`, with `expires_in_hours` (1-168, default 24) only if the user wants a different lifetime.
+2. Call `create_event_poll_url`. Pass `expires_in_hours` (1-168, default 24) only if the user wants a different lifetime or your runs are far apart (then 168).
 3. Immediately save `head_cursor` as the current cursor in durable storage. Never overwrite a saved cursor with a later `head_cursor`.
-4. Put `poll_url` only in the host's scheduled task configuration. It is a bearer credential: never show it in chat, logs, shared files, or public places. Run the poll every `poll.recommended_interval_seconds` (60) and never above `poll.max_requests_per_minute` (12).
-5. Schedule a renewal at `renew_after`, which is before `expires_at` (about every 18 hours for a 24-hour URL).
-6. Also schedule a direct read every 6 hours that wakes the agent regardless of the signal.
-7. Tell the user the resulting `event_types` and, per account in `accounts`, its `supported_event_types` and `unsupported_event_types`. Some exchanges do not provide ADL or liquidation data; those types appear in `unsupported_event_types` and are never delivered for that account. A `stream` with `status` `unsupported` means that account produces no events of the chosen types. If an account's `stream` has `status` `reconnecting` or `degraded`, report its `exchange_error_code` and `exchange_error_message` as returned now, and suggest checking API key expiry, IP whitelist, and permissions, replacing the key in the Portfobit Web app if needed.
+4. Script first: put `poll_url` only in the host's scheduled task configuration and run the poll script at the chosen interval, with `wake` connected to the host. The URL is a bearer credential: never show it in chat, logs, shared files, or public places. Never exceed `poll.max_requests_per_minute` (12). Scheduled turn: schedule an agent turn at the agreed interval that follows Scheduled turns below.
+5. Schedule a renewal at `renew_after`, which is before `expires_at` (about every 18 hours for a 24-hour URL). If a separate task is not possible, renew during a regular run.
+6. Script first only: also schedule a direct read every 6 hours that wakes the agent regardless of the signal. Scheduled turns that read at least every 6 hours already cover this.
+7. Verify: run the poll task once by hand; with nothing new it must finish without starting a turn. Confirm the task or turn appears in the host's list of scheduled tasks, and check again after the host restarts its environment.
+8. Tell the user the approach and interval you chose, whether each run uses the model, and when the URL will next be renewed. Also tell the user the resulting `event_types` and, per account in `accounts`, its `supported_event_types` and `unsupported_event_types`. Some exchanges do not provide ADL or liquidation data; those types appear in `unsupported_event_types` and are never delivered for that account. A `stream` with `status` `unsupported` means that account produces no events of the chosen types. If an account's `stream` has `status` `reconnecting` or `degraded`, report its `exchange_error_code` and `exchange_error_message` as returned now, and suggest checking API key expiry, IP whitelist, and permissions, replacing the key in the Portfobit Web app if needed.
 
-## Poll task (no model needed)
+## Poll script (script first, no model needed)
 
 The poll request takes no headers or API key and does not advance the read position. Keep the URL out of command output:
 
 ```sh
 #!/bin/sh
 # POLL_URL: the poll_url from create_event_poll_url, kept in the task's private config.
-# wake_agent: replace with the host's command that starts an agent turn with a message.
+
+wake() {
+  # Connect to the host (see the table below). By default it prints the message,
+  # for hosts that start an agent turn when the script prints output.
+  printf '%s\n' "$1"
+}
 
 body=$(mktemp) || exit 1
 trap 'rm -f "$body"' EXIT
@@ -40,18 +70,18 @@ code=$(curl -sS --max-time 20 -o "$body" -w '%{http_code}' "$POLL_URL") || exit 
 case "$code" in
   200)
     if grep -Eq '"has_new"[[:space:]]*:[[:space:]]*true' "$body"; then
-      wake_agent "portfobit: new account events"
+      wake "Portfobit: new account events. Call list_events with the saved cursor."
     fi
     ;;
   410)
     if grep -q 'poll_url_revoked' "$body"; then
-      wake_agent "portfobit: authorization revoked, ask the user to authorize again"
+      wake "Portfobit: the poll URL was revoked. Ask the user to authorize Portfobit again."
     else
-      wake_agent "portfobit: poll URL expired, renew it"
+      wake "Portfobit: the poll URL expired. Renew it with create_event_poll_url."
     fi
     ;;
   404)
-    wake_agent "portfobit: poll URL invalid, create a new one"
+    wake "Portfobit: the poll URL is invalid. Create a new one with create_event_poll_url."
     ;;
   *)
     # 429, 503, network errors, and anything else: try again next run.
@@ -59,7 +89,15 @@ case "$code" in
 esac
 ```
 
-`wake_agent` stands for the host's own way to start an agent turn. `has_new` is only a wake-up hint, not a delivery guarantee; the cursor read in `list_events` is authoritative.
+Connect `wake` to how the host decides whether to start a turn:
+
+| The host starts a turn when | Change |
+| --- | --- |
+| The script prints output | Nothing; the script prints only when the agent should run. |
+| The script exits with a given code or returns a value | Make `wake` print its message and produce that signal, and make every other path end with the signal that skips the turn. |
+| A command starts it | Make `wake` run that command with the message. |
+
+The script prints nothing when there is nothing to do and sends errors only to standard error. `has_new` is only a wake-up hint, not a delivery guarantee; the cursor read in `list_events` is authoritative.
 
 | Poll result | Host or agent action |
 | --- | --- |
@@ -68,8 +106,16 @@ esac
 | `404 poll_url_not_found` | Wake the agent to call `create_event_poll_url` and replace the URL. |
 | `410 poll_url_expired` | Wake the agent to renew. |
 | `410 poll_url_revoked` | Wake the agent; the authorization that created the URL was explicitly revoked (the OAuth grant, or the API key on compatible API key access), so the user must authorize again. An API key that merely expires does not revoke the URL; it works until its own `expires_at`. |
-| `429 rate_limited` | Wait for the next run and lower the frequency. |
+| `429 rate_limited` | Wait for the next run and lower the frequency; never poll more than once a minute. |
 | `503 unavailable` | Wait for the next run; the URL has not expired. |
+
+## Scheduled turns
+
+For the scheduled turn approach, in each turn:
+
+1. If `renew_after` has passed, renew as described under Renew, keeping the saved cursor.
+2. Read events as described under When woken.
+3. If there are no new events and no connection problems, end the turn without messaging the user.
 
 ## When woken: read events
 
@@ -95,7 +141,7 @@ esac
 ## Renew
 
 1. After `renew_after` and before `expires_at`, call `create_event_poll_url` without `event_types` to keep the setting.
-2. Replace the URL in the scheduled task with the new `poll_url`. The old URL works until it expires, so no signal is lost while switching.
+2. If a poll task uses the URL, replace it with the new `poll_url`. The old URL works until it expires, so no signal is lost while switching.
 3. Do not overwrite the saved cursor with the returned `head_cursor`.
 4. Schedule the next renewal at the new `renew_after`.
 
@@ -109,7 +155,7 @@ esac
 | No read for more than 7 days | Events are kept for 7 days; older ones are gone without notice. Tell the user and offer the read tools above. |
 | `plan_required` | Tell the user a Plus or higher plan is needed. After the plan is restored, `create_event_poll_url` resumes collection. |
 | Poll returns `410` and renewal also fails | Usually a revoked authorization or an ended plan; ask the user to authorize again or renew the plan. |
-| No signal for a long time | The 6-hour direct read covers it; check `meta.streams` for `reconnecting` or `degraded`. |
+| No signal for a long time | The 6-hour direct read, or scheduled turns that read at least every 6 hours, cover it; check `meta.streams` for `reconnecting` or `degraded`. |
 | `stop_reason=daily_event_limit` | The day's event limit was reached and collection is paused until `suspended_until`, then resumes automatically. Do not call tools repeatedly. |
 | `stop_reason=plan_inactive` | The plan has lapsed and a Plus or higher plan is needed; after renewal, `create_event_poll_url` resumes collection. |
 | `stop_reason=account_removed` or `account_plan_limited` | The account was removed or disabled, or is limited by the plan; tell the user. |
@@ -120,4 +166,4 @@ esac
 
 ## Boundaries
 
-This workflow sets up alerts and reads stored events. It never places, cancels, or amends orders, transfers funds, syncs accounts, or imports history. Stored history belongs to `cex-activity-history`, live exchange reads to `cex-live-data`, current valuation and risk to `portfolio-overview`, and account sync problems to `account-diagnostics`. To stop alerts, remove the host's poll, renewal, and direct-read tasks; the URL ends at `expires_at`. If the URL may have leaked, let it expire or revoke the agent's authorization in the Portfobit Web app.
+This workflow sets up alerts and reads stored events. It never places, cancels, or amends orders, transfers funds, syncs accounts, or imports history. Stored history belongs to `cex-activity-history`, live exchange reads to `cex-live-data`, current valuation and risk to `portfolio-overview`, and account sync problems to `account-diagnostics`. To stop alerts, remove the host's poll, scheduled-turn, renewal, and direct-read tasks; the URL ends at `expires_at`. If the URL may have leaked, let it expire or revoke the agent's authorization in the Portfobit Web app.
