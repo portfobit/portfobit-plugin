@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "portfobit",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Explore crypto portfolios, current risk, open orders, CEX activity, live exchange reads, account event alerts, daily NAV, exchange quotes and candles; guide explicit protected CEX actions and support reports through Portfobit MCP.",
   "author": {
     "name": "Portfobit",
@@ -29,13 +29,6 @@
           "Interactive"
         ],
         "defaultPrompt": "Show my current global portfolio value, source freshness, and server-reported risk."
-      }
-    },
-    "com.nousresearch.hermes": {
-      "servers": {
-        "portfobit": {
-          "trust": "untrusted"
-        }
       }
     }
   }

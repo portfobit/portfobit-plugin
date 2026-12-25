@@ -2,7 +2,7 @@
 
 Read `README.md` before changing this repository. Keep the published plugin package self-contained: its code, tests, build, and release process must not read sibling repositories through local paths.
 
-Write this public repository's README, skills, installation guides, examples, release notes, and contributor documentation in English.
+Write this public repository's README, skills, examples, release notes, and contributor documentation in English. Installation guides live in the public Portfobit docs (https://docs.portfobit.com/guides/mcp-server-setup); this repository does not maintain per-host installation documents or install prompts.
 Describe public behavior using Portfobit API terminology. Published MCP tool names, scopes, and groups that contain CCXT (such as `ccxt_` tools, `ccxt:read`, and CCXT unified structures) may be named; keep other dependency names out of public content.
 
 - Use Portfobit's published MCP and API contracts for tool names, scopes, response fields, and errors. Verify the live connection before claiming that an agent is supported.

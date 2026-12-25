@@ -50,9 +50,7 @@ def main() -> None:
     check(re.fullmatch(r"\d+\.\d+\.\d+", portable["version"]) is not None, "version is not semver")
     check(portable["description"] == claude["description"] == cursor["description"], "host descriptions differ")
     check(len(portable["extensions"]["com.openai"]["interface"]["shortDescription"]) <= 30, "listing subtitle too long")
-    hermes_servers = portable["extensions"]["com.nousresearch.hermes"]["servers"]
-    check(set(hermes_servers) == set(portable_mcp["mcpServers"]), "Hermes declaration references an absent server")
-    check(all(server.get("trust") == "untrusted" for server in hermes_servers.values()), "Hermes writes must keep the host approval gate")
+    check("com.nousresearch.hermes" not in portable["extensions"], "Hermes uses its default MCP trust; Portfobit writes are gated by server confirmation and trading OTP")
     check(not (ROOT / "plugin.yaml").exists(), "portable package must not be shadowed by a native Python plugin")
     check(portable_mcp["mcpServers"] == {"portfobit": {"type": "streamable-http", "url": MCP_URL}}, "portable MCP mismatch")
     check(claude_mcp["mcpServers"] == {"portfobit": {"type": "http", "url": MCP_URL}}, "Claude MCP mismatch")
