@@ -32,8 +32,8 @@ Installation is guided by the Portfobit docs. On the [Portfobit](https://portfob
 | --- | --- |
 | `portfolio-overview` | Current portfolio/account assets, source freshness, and server risk. |
 | `cex-activity-history` | Stored CEX activity and gap explanation; a bounded import only on explicit request. |
-| `cex-live-data` | Direct, bounded reads of a connected exchange through the `ccxt_` tools, including checks against stored data. |
-| `events` | Ongoing alerts for account trades, ADL, liquidations, and connection status: host polling setup, renewal, cursor handling, and recovery. |
+| `cex-ccxt-tools` | Direct, bounded reads of a connected exchange through the `ccxt_` tools, including checks against stored data. |
+| `cex-account-events` | Ongoing account events that wake the agent on liquidations, trades, balances, orders, positions, and connection status: host polling setup, renewal, cursor handling, and recovery. |
 | `account-diagnostics` | Account connection, permissions, current snapshot sync, and missing portfolio source diagnosis. |
 | `protected-cex-actions` | Guidance for five protected CEX actions, including exact parameters, explicit confirmation, and trading-OTP requirements. |
 | `support-issue-reporting` | A concise, sanitized issue; submit only when explicitly requested. |
@@ -44,7 +44,7 @@ Installation is guided by the Portfobit docs. On the [Portfobit](https://portfob
 - **Activity history:** live open orders; stored order history, trades, ledger entries, and exchange deposits and withdrawals; a bounded history import when you ask for one.
 - **Market data:** trading pairs, precision, and limits for a connected exchange (`list_markets`), plus direct quotes and candles (`get_market_quote`, `list_market_candles`). Raw exchange prices are not Portfobit's portfolio valuation prices.
 - **Live exchange reads:** the `ccxt_` tools read a connected exchange directly and return CCXT unified structures, including funding rates, order books, and account reads. They need `ccxt:read` and an active Plus or Pro plan, and never write.
-- **Account events:** trades, ADL, liquidations, and connection status through a poll URL that a host scheduled task checks (`create_event_poll_url`, `list_events`). They need `event:read` and an active Plus or higher plan.
+- **Account events:** liquidations, trades, balances, orders, positions, and connection status through a poll URL that a host scheduled task checks (`create_event_poll_url`, `list_events`). They need `event:read` and an active Plus or higher plan.
 - **Protected actions:** place, amend, or cancel orders and move funds between accounts on the same exchange, each with explicit confirmation and a trading OTP.
 
 Full tool details are in the [MCP overview](https://docs.portfobit.com/mcp/overview).

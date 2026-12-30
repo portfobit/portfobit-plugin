@@ -1,7 +1,7 @@
 {
   "name": "portfobit",
   "displayName": "Portfobit",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Explore crypto portfolios, current risk, open orders, CEX activity, live exchange reads, account event alerts, daily NAV, exchange quotes and candles; guide explicit protected CEX actions and support reports through Portfobit MCP.",
   "author": {
     "name": "Portfobit"

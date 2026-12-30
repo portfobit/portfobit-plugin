@@ -13,8 +13,8 @@ SKILLS = {
     "account-diagnostics",
     "protected-cex-actions",
     "support-issue-reporting",
-    "cex-live-data",
-    "events",
+    "cex-ccxt-tools",
+    "cex-account-events",
 }
 MCP_URL = "https://mcp.portfobit.com/v1/mcp"
 # Public error codes that share a tool-name prefix.
@@ -74,8 +74,8 @@ def main() -> None:
         referenced = set(re.findall(r"`([a-z]+(?:_[a-z]+)+)`", text))
         unknown = {name for name in referenced if name.startswith(("get_", "list_", "create_", "start_", "place_", "cancel_", "amend_", "submit_", "ccxt_")) and name not in tool_names | ERROR_CODES}
         check(not unknown, f"unknown MCP tools in {directory}: {sorted(unknown)}")
-        if directory == "events":
-            check("`plan_required`" in text and "Plus or higher" in text, "events skill must state the Plus or higher requirement and plan_required handling")
+        if directory == "cex-account-events":
+            check("`plan_required`" in text and "Plus or higher" in text, "cex-account-events skill must state the Plus or higher requirement and plan_required handling")
 
     package_files = [p for p in ROOT.rglob("*") if p.is_file() and p != Path(__file__) and ".git" not in p.parts and p.suffix in {".md", ".json", ".py"}]
     for path in package_files:
